@@ -9,6 +9,7 @@ import 'features/events/event_detail_screen.dart';
 import 'features/events/event_form_screen.dart';
 import 'features/events/group_events_screen.dart';
 import 'features/groups/groups_screen.dart';
+import 'features/profile/profile_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Notifica a go_router cada vez que cambia el estado de autenticación
@@ -37,6 +38,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
       GoRoute(
         path: '/groups',
         builder: (_, _) => const GroupsScreen(),

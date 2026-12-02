@@ -52,9 +52,9 @@ class GroupsScreen extends ConsumerWidget {
             onPressed: () => _openJoin(context),
           ),
           IconButton(
-            tooltip: 'Cerrar sesión',
-            icon: const Icon(Icons.logout),
-            onPressed: () => ref.read(authRepositoryProvider).signOut(),
+            tooltip: 'Perfil',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => context.push('/profile'),
           ),
         ],
       ),
