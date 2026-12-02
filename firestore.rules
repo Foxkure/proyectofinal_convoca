@@ -90,6 +90,27 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ---------- Helpers de pertenencia (leen el grupo con get()) ----------
+    function groupData(groupId) {
+      return get(/databases/$(database)/documents/groups/$(groupId)).data;
+    }
+
+    function isMemberOf(groupId) {
+      return isSignedIn() && request.auth.uid in groupData(groupId).members;
+    }
+
+    function isAdminOf(groupId) {
+      return isSignedIn()
+        && groupData(groupId).members.get(request.auth.uid, '') == 'admin';
+    }
+
+    // ---------- events/{eventId} ----------
+    // La consulta del cliente filtra por groupId == X, lo que permite que la
+    // regla evalúe isMemberOf(resource.data.groupId) para la lista completa.
+    match /events/{eventId} {
+      allow read: if isMemberOf(resource.data.groupId);
+    }
+
     // Todo lo demás se deniega por defecto.
   }
 }

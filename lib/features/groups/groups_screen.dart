@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/widgets.dart';
 import '../../data/auth_repository.dart';
@@ -82,7 +83,11 @@ class GroupsScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
             itemCount: list.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (_, i) => GroupCard(group: list[i], uid: uid),
+            itemBuilder: (_, i) => GroupCard(
+              group: list[i],
+              uid: uid,
+              onTap: () => context.push('/groups/${list[i].id}'),
+            ),
           );
         },
       ),

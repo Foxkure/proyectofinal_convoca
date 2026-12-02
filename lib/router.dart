@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'data/auth_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/splash_screen.dart';
+import 'features/events/group_events_screen.dart';
 import 'features/groups/groups_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -34,7 +35,17 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/groups', builder: (_, _) => const GroupsScreen()),
+      GoRoute(
+        path: '/groups',
+        builder: (_, _) => const GroupsScreen(),
+        routes: [
+          GoRoute(
+            path: ':groupId',
+            builder: (_, state) =>
+                GroupEventsScreen(groupId: state.pathParameters['groupId']!),
+          ),
+        ],
+      ),
     ],
   );
   ref.onDispose(router.dispose);
