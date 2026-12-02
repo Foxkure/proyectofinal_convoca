@@ -109,6 +109,39 @@ service cloud.firestore {
     // regla evalúe isMemberOf(resource.data.groupId) para la lista completa.
     match /events/{eventId} {
       allow read: if isMemberOf(resource.data.groupId);
+
+      function eventGroupId() {
+        return get(/databases/$(database)/documents/events/$(eventId)).data.groupId;
+      }
+
+      // ----- events/{eventId}/rsvps/{uid} -----
+      // Un documento por usuario; cada quien solo escribe el suyo.
+      match /rsvps/{uid} {
+        allow read: if isMemberOf(eventGroupId());
+        allow create, update: if isOwner(uid)
+          && isMemberOf(eventGroupId())
+          && request.resource.data.keys().hasOnly(['status', 'name', 'updatedAt'])
+          && request.resource.data.status in ['yes', 'no', 'maybe']
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 100;
+        allow delete: if isOwner(uid);
+      }
+
+      // ----- events/{eventId}/announcements/{id} -----
+      // Los miembros leen; solo los admins del grupo publican o eliminan.
+      match /announcements/{announcementId} {
+        allow read: if isMemberOf(eventGroupId());
+        allow create: if isAdminOf(eventGroupId())
+          && request.resource.data.keys().hasOnly(['text', 'authorId', 'authorName', 'createdAt'])
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.authorName is string
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdminOf(eventGroupId());
+      }
     }
 
     // Todo lo demás se deniega por defecto.

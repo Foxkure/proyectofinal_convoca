@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/formatters.dart';
 import '../../core/widgets.dart';
@@ -211,6 +212,8 @@ class EventTile extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(
+        onTap: () =>
+            context.push('/groups/${event.groupId}/events/${event.id}'),
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         leading: Container(
           width: 52,

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'data/auth_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/splash_screen.dart';
+import 'features/events/event_detail_screen.dart';
 import 'features/events/group_events_screen.dart';
 import 'features/groups/groups_screen.dart';
 
@@ -43,6 +44,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: ':groupId',
             builder: (_, state) =>
                 GroupEventsScreen(groupId: state.pathParameters['groupId']!),
+            routes: [
+              GoRoute(
+                path: 'events/:eventId',
+                builder: (_, state) => EventDetailScreen(
+                  groupId: state.pathParameters['groupId']!,
+                  eventId: state.pathParameters['eventId']!,
+                ),
+              ),
+            ],
           ),
         ],
       ),
