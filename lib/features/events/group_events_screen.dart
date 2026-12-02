@@ -26,6 +26,13 @@ class GroupEventsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(group?.name ?? 'Eventos')),
+      floatingActionButton: isAdmin
+          ? FloatingActionButton.extended(
+              onPressed: () => context.push('/groups/$groupId/events/new'),
+              icon: const Icon(Icons.event),
+              label: const Text('Nuevo evento'),
+            )
+          : null,
       body: groupAsync.when(
         loading: () => loadingView,
         error: (e, _) => ErrorView(error: e),

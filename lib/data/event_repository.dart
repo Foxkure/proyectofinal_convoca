@@ -35,6 +35,43 @@ class EventRepository {
       .snapshots()
       .map((snap) => snap.exists ? GroupEvent.fromDoc(snap) : null);
 
+  /// Crea un evento (las reglas verifican que el usuario sea admin del grupo).
+  Future<String> createEvent({
+    required String groupId,
+    required String uid,
+    required String title,
+    required String description,
+    required String location,
+    required DateTime startsAt,
+  }) async {
+    final ref = await _events.add({
+      'groupId': groupId,
+      'title': title.trim(),
+      'description': description.trim(),
+      'location': location.trim(),
+      'startsAt': Timestamp.fromDate(startsAt),
+      'createdBy': uid,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+    return ref.id;
+  }
+
+  Future<void> updateEvent({
+    required String eventId,
+    required String title,
+    required String description,
+    required String location,
+    required DateTime startsAt,
+  }) {
+    return _events.doc(eventId).update({
+      'title': title.trim(),
+      'description': description.trim(),
+      'location': location.trim(),
+      'startsAt': Timestamp.fromDate(startsAt),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
   // ---------- RSVPs ----------
 
   Stream<RsvpSummary> watchRsvps(String eventId) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/errors.dart';
 import '../../core/formatters.dart';
@@ -31,7 +32,18 @@ class EventDetailScreen extends ConsumerWidget {
         ref.watch(groupProvider(groupId)).value?.isAdmin(uid) ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Detalle del evento')),
+      appBar: AppBar(
+        title: const Text('Detalle del evento'),
+        actions: [
+          if (isAdmin && eventAsync.value != null)
+            IconButton(
+              tooltip: 'Editar evento',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () =>
+                  context.push('/groups/$groupId/events/$eventId/edit'),
+            ),
+        ],
+      ),
       body: eventAsync.when(
         loading: () => loadingView,
         error: (e, _) => ErrorView(error: e),

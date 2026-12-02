@@ -6,6 +6,7 @@ import 'data/auth_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/splash_screen.dart';
 import 'features/events/event_detail_screen.dart';
+import 'features/events/event_form_screen.dart';
 import 'features/events/group_events_screen.dart';
 import 'features/groups/groups_screen.dart';
 
@@ -45,12 +46,28 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) =>
                 GroupEventsScreen(groupId: state.pathParameters['groupId']!),
             routes: [
+              // Debe ir antes de 'events/:eventId' para que "new" no se
+              // interprete como un id.
+              GoRoute(
+                path: 'events/new',
+                builder: (_, state) =>
+                    EventFormScreen(groupId: state.pathParameters['groupId']!),
+              ),
               GoRoute(
                 path: 'events/:eventId',
                 builder: (_, state) => EventDetailScreen(
                   groupId: state.pathParameters['groupId']!,
                   eventId: state.pathParameters['eventId']!,
                 ),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, state) => EventFormScreen(
+                      groupId: state.pathParameters['groupId']!,
+                      eventId: state.pathParameters['eventId']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

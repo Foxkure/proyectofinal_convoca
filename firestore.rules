@@ -104,11 +104,37 @@ service cloud.firestore {
         && groupData(groupId).members.get(request.auth.uid, '') == 'admin';
     }
 
+    function validEvent(data) {
+      return data.keys().hasOnly(
+               ['groupId', 'title', 'description', 'location', 'startsAt',
+                'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['groupId', 'title', 'startsAt', 'createdBy'])
+        && data.groupId is string
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 100
+        && data.get('description', '') is string && data.get('description', '').size() <= 1000
+        && data.get('location', '') is string && data.get('location', '').size() <= 150
+        && data.startsAt is timestamp;
+    }
+
     // ---------- events/{eventId} ----------
     // La consulta del cliente filtra por groupId == X, lo que permite que la
     // regla evalúe isMemberOf(resource.data.groupId) para la lista completa.
     match /events/{eventId} {
       allow read: if isMemberOf(resource.data.groupId);
+
+      // Solo los administradores del grupo crean o editan eventos.
+      allow create: if isAdminOf(request.resource.data.groupId)
+        && validEvent(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isAdminOf(resource.data.groupId)
+        && validEvent(request.resource.data)
+        && request.resource.data.groupId == resource.data.groupId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if false;
 
       function eventGroupId() {
         return get(/databases/$(database)/documents/events/$(eventId)).data.groupId;
