@@ -23,6 +23,73 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---------- groups/{groupId} ----------
+    // members: mapa uid -> 'admin' | 'member'  (roles)
+    // memberIds: lista con las mismas llaves (para consultas arrayContains)
+    match /groups/{groupId} {
+      // Solo los miembros pueden leer el grupo.
+      allow read: if isSignedIn() && request.auth.uid in resource.data.memberIds;
+
+      // Quien crea el grupo queda como único miembro y administrador.
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(
+             ['name', 'description', 'inviteCode', 'createdBy', 'createdAt', 'members', 'memberIds'])
+        && validGroupInfo(request.resource.data)
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.members.keys().hasOnly([request.auth.uid])
+        && request.resource.data.members[request.auth.uid] == 'admin'
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.inviteCode is string
+        && request.resource.data.inviteCode.size() == 6;
+
+      // Un admin puede editar nombre y descripción.
+      // Un usuario autenticado puede agregarse a sí mismo como 'member'
+      // (el groupId solo se obtiene a través de inviteCodes/{code}).
+      allow update: if isSignedIn() && (isAdminEdit() || isSelfJoin());
+
+      allow delete: if false;
+
+      function isAdminEdit() {
+        return resource.data.members.get(request.auth.uid, '') == 'admin'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'description'])
+          && validGroupInfo(request.resource.data);
+      }
+
+      function isSelfJoin() {
+        let uid = request.auth.uid;
+        let before = resource.data;
+        let after = request.resource.data;
+        return !(uid in before.members)
+          && after.diff(before).affectedKeys().hasOnly(['members', 'memberIds'])
+          && after.members.diff(before.members).affectedKeys().hasOnly([uid])
+          && after.members[uid] == 'member'
+          && after.memberIds.toSet() == before.memberIds.toSet().union([uid].toSet())
+          && after.memberIds.size() == before.memberIds.size() + 1;
+      }
+    }
+
+    function validGroupInfo(data) {
+      return data.name is string
+        && data.name.size() > 0 && data.name.size() <= 60
+        && data.description is string
+        && data.description.size() <= 300;
+    }
+
+    // ---------- inviteCodes/{code} -> { groupId } ----------
+    // Se puede leer un código concreto (get) pero NO listar todos.
+    match /inviteCodes/{code} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      // Solo el admin del grupo (en el mismo batch de creación) registra el código.
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['groupId'])
+        && getAfter(/databases/$(database)/documents/groups/$(request.resource.data.groupId))
+             .data.members.get(request.auth.uid, '') == 'admin'
+        && getAfter(/databases/$(database)/documents/groups/$(request.resource.data.groupId))
+             .data.inviteCode == code;
+      allow update, delete: if false;
+    }
+
     // Todo lo demás se deniega por defecto.
   }
 }
